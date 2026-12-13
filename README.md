@@ -1,2 +1,37 @@
-# PhishGuard-B3-ACI-QD
-An AI-powered phishing URL detection system using machine learning, conformal prediction, adaptive calibration, and query defense.
+# PhishGuard B3-ACI-QD
+
+اكتملت المرحلة الأولى، وأُعدّت **المرحلة الثانية: Data Preparation لـ Model B** للمراجعة. لم يبدأ Feature Engineering أو تدريب أي نموذج.
+
+## إعداد البيانات — المرحلة الثانية
+
+[تقرير الإعداد النهائي](artifacts/data_preparation/model_b/DATA_PREPARATION_REPORT.md) و[سياسة الاعتماد والتقسيم](artifacts/data_preparation/model_b/PREPARATION_POLICY.md).
+
+اعتمد المستخدم مطابقة المصدر البحثي الرسمي للاستخدام الأكاديمي. نتجت 192,213 عينة مقبولة من PhiUSIIL بعد مطابقة UCI، و1,298,407 عينة معزولة، تشمل جميع المرشحين المستخرجين البالغ عددهم 18,138. المجموعات الخمس منفصلة حسب النطاق، وتشمل معايرتي Sigmoid وMondrian المستقلتين.
+
+**قيود باقية:** مصدر بحثي واحد، وغياب HTTP السليم بين المقبول، وغياب تواريخ جمع موثوقة. لا تعني النتائج إزالة Dataset Bias أو إثبات السلامة الحالية أو التعميم الزمني.
+
+برامج المرحلة الثانية: `prepare_model_b.py` و`preparation_rules.py` و`test_preparation_rules.py` و`validate_preparation.py` و`render_preparation_report.py` داخل scripts. التشغيل باستخدام `python scripts/prepare_model_b.py` يستأنف نقاط التقدم المحفوظة؛ التشغيل المكتمل لا يعيد استيراد البيانات.
+
+جميع مخرجات Model B في `artifacts/data_preparation/model_b/`. تحتوي ملفات المجموعات على raw_url وlabel ومفتاح sample_id للربط فقط؛ لا يُسمح باستخدام المفتاح أو المصدر أو التدقيق أو قرارات الاعتماد كخصائص. الأصول وقاعدة تدقيق المرحلة الأولى محفوظة دون تعديل.
+
+## تقرير التدقيق
+
+المخرج النهائي: [التقرير العربي](artifacts/audit_stage1/DATA_AUDIT_REPORT_AR.md).
+
+الأدلة والقياسات وSQLite وقوائم المراجعة موجودة في `artifacts/audit_stage1/`.
+كل الملفات الأصلية الثلاثة محفوظة دون تعديل. الفحص محلي ولا يفتح الروابط.
+
+## البرامج
+
+- `scripts/audit_stage1.py`: قراءة تدفقية، بصمات الأصول، إحصاءات الأعمدة والروابط، SQLite، التكرار والتعارض والعزل المنطقي.
+- `scripts/check_label_semantics.py`: مقارنة التصنيفات المسجلة بوسوم المصدر؛ ليست تحققًا أمنيًا.
+- `scripts/audit_schemeless_hosts.py`: تشخيص مستقل للمضيف المفترض في المرشحين دون بروتوكول؛ لا يعدّل Raw URLs.
+- `scripts/check_audit_parser.py`: تحقق محلي من سلوك فاحص الروابط.
+- `scripts/render_audit_report.py`: إنشاء التقرير من النتائج المقاسة المحفوظة.
+
+Python 3.14 والمكتبة القياسية كافيان؛ لا توجد تبعيات خارجية لهذا التدقيق.
+يرفض برنامج التدقيق الكتابة فوق قاعدة موجودة. لا تعِد تشغيله فوق النتائج الحالية ولا تحذفها؛ اختر مسار إخراج جديد إذا لزم تدقيق مستقل لاحقًا.
+
+العزل منطقي بواسطة manifest وأسباب الحجز؛ لا نقل أو حذف للأصول. ملف استخراج المرشحين غير متحقق منه ولا يحمل label، ولا يُعامل كـ Legitimate. غياب اكتشاف في Google Safe Browsing ليس دليل سلامة. لا تُفتح عناوين مخرجات التدقيق تلقائيًا ولا تُفسّر خلايا CSV كصيغ.
+
+المعمارية B3-ACI-QD محفوظة وفق طلب المشروع. أي انتقال إلى Feature Engineering أو تدريب يتطلب مراجعة تقرير المرحلة الثانية وموافقة المستخدم أولًا.
