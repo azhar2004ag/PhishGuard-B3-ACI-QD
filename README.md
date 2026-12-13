@@ -1,37 +1,60 @@
-# PhishGuard B3-ACI-QD
+PhishGuard B3-ACI-QD
 
-اكتملت المرحلة الأولى، وأُعدّت **المرحلة الثانية: Data Preparation لـ Model B** للمراجعة. لم يبدأ Feature Engineering أو تدريب أي نموذج.
+AI-Based Phishing URL Detection with Conformal Prediction, Adaptive Calibration, and Query Defense
 
-## إعداد البيانات — المرحلة الثانية
+Overview
 
-[تقرير الإعداد النهائي](artifacts/data_preparation/model_b/DATA_PREPARATION_REPORT.md) و[سياسة الاعتماد والتقسيم](artifacts/data_preparation/model_b/PREPARATION_POLICY.md).
+PhishGuard B3-ACI-QD is an academic cybersecurity graduation project designed to detect potentially phishing URLs using machine learning. The project investigates how URL-based classification can be combined with uncertainty estimation and adaptive calibration to support more reliable security decisions.
 
-اعتمد المستخدم مطابقة المصدر البحثي الرسمي للاستخدام الأكاديمي. نتجت 192,213 عينة مقبولة من PhiUSIIL بعد مطابقة UCI، و1,298,407 عينة معزولة، تشمل جميع المرشحين المستخرجين البالغ عددهم 18,138. المجموعات الخمس منفصلة حسب النطاق، وتشمل معايرتي Sigmoid وMondrian المستقلتين.
+Project Objectives
 
-**قيود باقية:** مصدر بحثي واحد، وغياب HTTP السليم بين المقبول، وغياب تواريخ جمع موثوقة. لا تعني النتائج إزالة Dataset Bias أو إثبات السلامة الحالية أو التعميم الزمني.
+• Detect potentially phishing URLs using machine learning.
+• Extract lexical and structural information from URLs.
+• Investigate prediction uncertainty using conformal prediction.
+• Support adaptive calibration and query defense.
+• Evaluate classification performance and potential model bias.
 
-برامج المرحلة الثانية: `prepare_model_b.py` و`preparation_rules.py` و`test_preparation_rules.py` و`validate_preparation.py` و`render_preparation_report.py` داخل scripts. التشغيل باستخدام `python scripts/prepare_model_b.py` يستأنف نقاط التقدم المحفوظة؛ التشغيل المكتمل لا يعيد استيراد البيانات.
+System Architecture
 
-جميع مخرجات Model B في `artifacts/data_preparation/model_b/`. تحتوي ملفات المجموعات على raw_url وlabel ومفتاح sample_id للربط فقط؛ لا يُسمح باستخدام المفتاح أو المصدر أو التدقيق أو قرارات الاعتماد كخصائص. الأصول وقاعدة تدقيق المرحلة الأولى محفوظة دون تعديل.
+The following diagram is a high-level overview, not a complete specification of the research architecture.
 
-## تقرير التدقيق
+flowchart TD
+    A[Input URL] --> B[URL Feature Extraction]
+    B --> C[Machine Learning Classifier]
+    C --> D[Prediction Calibration and Uncertainty Estimation]
+    D --> E[Local Decision Policy]
+    E --> F[Detection Result]
+    Q[Query Defense] -.-> E
 
-المخرج النهائي: [التقرير العربي](artifacts/audit_stage1/DATA_AUDIT_REPORT_AR.md).
+Research Methodology
 
-الأدلة والقياسات وSQLite وقوائم المراجعة موجودة في `artifacts/audit_stage1/`.
-كل الملفات الأصلية الثلاثة محفوظة دون تعديل. الفحص محلي ولا يفتح الروابط.
+The project uses a staged experimental workflow, including data auditing, feature engineering, model training, validation, calibration, and independent evaluation. Training, validation, calibration, and final testing are kept separate according to the research protocol. The system is intended to use local machine-learning-based decisions without relying on an external URL reputation API at inference time.
 
-## البرامج
+Evaluation
 
-- `scripts/audit_stage1.py`: قراءة تدفقية، بصمات الأصول، إحصاءات الأعمدة والروابط، SQLite، التكرار والتعارض والعزل المنطقي.
-- `scripts/check_label_semantics.py`: مقارنة التصنيفات المسجلة بوسوم المصدر؛ ليست تحققًا أمنيًا.
-- `scripts/audit_schemeless_hosts.py`: تشخيص مستقل للمضيف المفترض في المرشحين دون بروتوكول؛ لا يعدّل Raw URLs.
-- `scripts/check_audit_parser.py`: تحقق محلي من سلوك فاحص الروابط.
-- `scripts/render_audit_report.py`: إنشاء التقرير من النتائج المقاسة المحفوظة.
+The evaluation considers accuracy, precision, recall, F1-score, prediction uncertainty, and performance across different URL characteristics. Verified numerical results may be added when approved for public release.
 
-Python 3.14 والمكتبة القياسية كافيان؛ لا توجد تبعيات خارجية لهذا التدقيق.
-يرفض برنامج التدقيق الكتابة فوق قاعدة موجودة. لا تعِد تشغيله فوق النتائج الحالية ولا تحذفها؛ اختر مسار إخراج جديد إذا لزم تدقيق مستقل لاحقًا.
+Repository Contents
 
-العزل منطقي بواسطة manifest وأسباب الحجز؛ لا نقل أو حذف للأصول. ملف استخراج المرشحين غير متحقق منه ولا يحمل label، ولا يُعامل كـ Legitimate. غياب اكتشاف في Google Safe Browsing ليس دليل سلامة. لا تُفتح عناوين مخرجات التدقيق تلقائيًا ولا تُفسّر خلايا CSV كصيغ.
+• scripts/ — Python research and implementation scripts.
+• README.md — Project documentation.
+• LICENSE — Repository license.
+• .gitignore — Git exclusion rules.
 
-المعمارية B3-ACI-QD محفوظة وفق طلب المشروع. أي انتقال إلى Feature Engineering أو تدريب يتطلب مراجعة تقرير المرحلة الثانية وموافقة المستخدم أولًا.
+The full research datasets, private experimental artifacts, trained models, and internal configurations are not included in this public documentation. The public repository may not currently contain everything needed to reproduce the full research pipeline.
+
+Getting Started
+
+This is a research-stage repository. Review the available Python scripts before running them. A verified dependency list, reproducible setup instructions, and a public demonstration can be added after the release configuration has been reviewed.
+
+Responsible Use
+
+PhishGuard is intended for defensive cybersecurity research and education. Detection results are probabilistic and should not be treated as a guarantee that a URL is safe. Use the software only in authorized environments.
+
+Project Status
+
+Academic graduation project — research and development.
+
+License
+
+See the LICENSE file for the terms applicable to the published repository code. Third-party datasets and other materials may have separate licensing terms
